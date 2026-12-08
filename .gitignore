@@ -1,6 +1,7 @@
 reference/
 __pycache__/
 *.bin
+!calc_x64.bin
 gen-*/
 *.obj
 *.exe
