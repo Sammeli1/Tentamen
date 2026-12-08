@@ -21,7 +21,17 @@ med loaderns API-hashing-förbättring. Kör: py make_calc_payload.py -> calc_x6
 import struct
 from pathlib import Path
 
-from loaderforge.hasher import ror13
+MASK32 = 0xFFFFFFFF
+
+
+def ror13(name: str) -> int:
+    """Klassisk ROR13: hash = ror32(hash, 13) + c per tecken
+    (samma algoritm som loaderns hash-resolver)."""
+    h = 0
+    for b in name.encode("latin-1"):
+        h = (((h >> 13) | (h << 19)) + b) & MASK32
+    return h
+
 
 WINEXEC = "WinExec"
 WINEXEC_HASH = ror13(WINEXEC)
