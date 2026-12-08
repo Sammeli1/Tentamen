@@ -1,0 +1,8 @@
+@echo off
+rem Genererad av loaderforge.
+rem Bygg loadern - kor en x64 Developer Command Prompt for VS (dar cl.exe i PATH).
+rem /MD: dynamisk CRT sa att importtabellen inte drar in CRT-syscalls (t.ex.
+rem HeapAlloc/GetProcessHeap) - alla loader-API:er losa via hash.
+cl /W4 /O2 /MD /utf-8 src\*.c /Fe:loader.exe
+if errorlevel 1 exit /b 1
+del *.obj 2>nul

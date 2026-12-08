@@ -1,0 +1,19 @@
+// loaderforge-genererad loader — crypto.h
+// Dekrypteringsrutinen för valt chiffer ({{CIPHER_NAME}}).
+// Python-sidan (loaderforge.crypto) och C-sidan måste producera identiska
+// bytes — verifieras via roundtrip i verktygets verifiering.
+
+#ifndef LOADER_CRYPTO_H
+#define LOADER_CRYPTO_H
+
+#include <windows.h>
+
+VOID {{CIPHER_DECRYPT_FN}}(
+    IN  const BYTE* pbEncrypted,
+    IN  SIZE_T      cbLen,
+    IN  const BYTE* pbKey,
+    IN  SIZE_T      cbKeyLen,
+    OUT BYTE*       pbOut
+);
+
+#endif // LOADER_CRYPTO_H

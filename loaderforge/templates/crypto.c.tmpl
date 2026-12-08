@@ -1,0 +1,66 @@
+// loaderforge-genererad loader — crypto.c
+// Runtime-dekryptering av payloaden från .text. Builder sätter in exakt en
+// rutin ({{CIPHER_NAME}}) vid platshållaren nedan — ingen runtime-gren,
+// ingen död kod.
+
+#include "crypto.h"
+
+// >>> IMPL:xor
+// Rolling XOR — spårbar till kontraktet i Xor/loader_test.py: b ^ key,
+// generaliserat till flerbyte-nyckel via nyckelupprepning (data[i] ^ key[i % len(key)]).
+VOID DecryptXor(
+    IN  const BYTE* pbEncrypted,
+    IN  SIZE_T      cbLen,
+    IN  const BYTE* pbKey,
+    IN  SIZE_T      cbKeyLen,
+    OUT BYTE*       pbOut
+)
+{
+    SIZE_T i;
+
+    for (i = 0; i < cbLen; i++)
+        pbOut[i] = pbEncrypted[i] ^ pbKey[i % cbKeyLen];
+}
+// <<< IMPL:xor
+
+// >>> IMPL:rc4
+// RC4 (KSA + PRGA), ren implementation utan CRT/lib — identisk bytes för
+// byte med Python-sidans loaderforge.crypto.rc4.
+VOID DecryptRc4(
+    IN  const BYTE* pbEncrypted,
+    IN  SIZE_T      cbLen,
+    IN  const BYTE* pbKey,
+    IN  SIZE_T      cbKeyLen,
+    OUT BYTE*       pbOut
+)
+{
+    BYTE  S[256];
+    BYTE  tmp;
+    BYTE  j = 0;
+    SIZE_T i;
+    SIZE_T n;
+
+    // KSA: initiera och perturbera S-boxen med nyckeln
+    for (i = 0; i < 256; i++)
+        S[i] = (BYTE)i;
+
+    for (i = 0; i < 256; i++)
+    {
+        j = (BYTE)(j + S[i] + pbKey[i % cbKeyLen]);
+        tmp = S[i]; S[i] = S[j]; S[j] = tmp;
+    }
+
+    // PRGA: generera keystream-byte för byte och XOR:a ut payloaden
+    i = 0;
+    j = 0;
+    for (n = 0; n < cbLen; n++)
+    {
+        i = (BYTE)(i + 1);
+        j = (BYTE)(j + S[i]);
+        tmp = S[i]; S[i] = S[j]; S[j] = tmp;
+        pbOut[n] = pbEncrypted[n] ^ S[(BYTE)(S[i] + S[j])];
+    }
+}
+// <<< IMPL:rc4
+
+{{CRYPTO_IMPL}}

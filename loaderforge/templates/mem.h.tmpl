@@ -1,0 +1,16 @@
+// loaderforge-genererad loader — mem.h
+// RW -> RX-förbättringen: ingen RWX-region finns i projektet.
+// Minne allokeras som PAGE_READWRITE, skrivs/dekrypteras i plats, och
+// skyddsflippar sedan till PAGE_EXECUTE_READ.
+
+#ifndef LOADER_MEM_H
+#define LOADER_MEM_H
+
+#include <windows.h>
+#include "api.h"
+
+BOOL AllocateRemoteBuffer(IN HANDLE hProcess, IN SIZE_T cbSize, OUT PVOID* ppBase);
+BOOL ProtectToExecutable(IN HANDLE hProcess, IN PVOID pBase, IN SIZE_T cbSize);
+VOID FreeRemoteBuffer(IN HANDLE hProcess, IN PVOID pBase);
+
+#endif // LOADER_MEM_H

