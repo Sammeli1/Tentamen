@@ -52,9 +52,9 @@ typedef struct _TP_INJECT_TARGET {
 
 #define POOL_OBJECT_LIST_MAX_ITER           512
 
-// Kernel-objektstypindex (Win10/11; referensens InternalStructures.h)
-#define OB_TYPE_INDEX_TP_WORKER_FACTORY     0x23
-#define OB_TYPE_INDEX_IO_COMPLETION         0x28
+// Kernel-objektstypindex resolv DYNAMISKT vid runtime via
+// NtQueryObject(ObjectTypesInformation) — hardkoda 0x23/0x28 (referensen)
+// galler bara aldre Win10/11-byggen; 24H2+ har forskjutna index.
 
 #define MAX_THREAD_NAME_LEN                 0xFFFE  // kernelcap för ThreadNameInformation
 #define TNC_WAIT_TIMEOUT_MS                 5000

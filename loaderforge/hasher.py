@@ -29,14 +29,17 @@ MASK32 = 0xFFFFFFFF
 MODULE_NAMES = ("KERNEL32.DLL", "NTDLL.DLL")
 
 # Exakt de WinAPI-funktioner de genererade C-templaterna anropar.
-# ntdll (27): resolver, TNC-leverans, pool-walk, TP_DIRECT-triggern, VFuncs-probing
-# kernel32 (12): process/tråd-enumeration, heap, fjärrminne (RW -> RX)
+# ntdll (29): resolver, heap (Rtl*), TNC-leverans, pool-walk, TP_DIRECT-triggern, VFuncs-probing
+# kernel32 (10): process/tråd-enumeration, fjärrminne (RW -> RX)
+# kernelbase (1): GetThreadDescription (kernells forwarder ar en api-set, sa vi
+#                 resolva den direkt fran kernelbase dar implementationen bor)
 API_NAMES = (
     # --- ntdll ---
     "NtOpenProcess",
     "NtOpenThread",
     "NtClose",
     "NtQuerySystemInformation",
+    "NtQueryObject",
     "NtQueryInformationThread",
     "NtQueryInformationWorkerFactory",
     "NtDuplicateObject",
@@ -45,7 +48,6 @@ API_NAMES = (
     "NtAlertThread",
     "NtSetInformationThread",
     "NtCreateEvent",
-    "NtSetEvent",
     "NtWaitForSingleObject",
     "NtSetIoCompletion",
     "NtCreateNamedPipeFile",
@@ -54,6 +56,8 @@ API_NAMES = (
     "RtlFillMemory",
     "RtlMoveMemory",
     "RtlInitUnicodeString",
+    "RtlAllocateHeap",
+    "RtlFreeHeap",
     "TpAllocIoCompletion",
     "TpReleaseIoCompletion",
     "TpAllocAlpcCompletion",
@@ -64,16 +68,16 @@ API_NAMES = (
     "CreateToolhelp32Snapshot",
     "Process32FirstW",
     "Process32NextW",
-    "Thread32First",
-    "Thread32Next",
-    "GetThreadDescription",
     "GetProcessHeap",
-    "HeapAlloc",
-    "HeapFree",
     "VirtualAllocEx",
     "VirtualProtectEx",
     "VirtualFreeEx",
+    # --- kernelbase ---
+    "GetThreadDescription",
 )
+
+# Modulnamn som genererad api.c resolv via PEB-walk (case-insensitiv hash)
+MODULE_NAMES = ("KERNEL32.DLL", "NTDLL.DLL", "KERNELBASE.DLL")
 
 
 def _fold(b: int) -> int:

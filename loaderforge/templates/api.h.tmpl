@@ -72,13 +72,16 @@ typedef struct _IO_STATUS_BLOCK {
 
 typedef ULONG SYSTEM_INFORMATION_CLASS;
 typedef ULONG THREADINFOCLASS;
+typedef ULONG OBJECT_INFORMATION_CLASS;
 
 // Klassvärden (speglar referensens Structures.h-enum)
-#define LT_SystemExtendedHandleInformation     ((SYSTEM_INFORMATION_CLASS)0x10)
+#define LT_SystemExtendedHandleInformation     ((SYSTEM_INFORMATION_CLASS)0x40)
+#define LT_SystemProcessInformation            ((SYSTEM_INFORMATION_CLASS)5)
+#define LT_ObjectTypesInformation              ((OBJECT_INFORMATION_CLASS)3)
 #define LT_ThreadBasicInformation              ((THREADINFOCLASS)0x00)
 #define LT_ThreadQuerySetWin32StartAddress     ((THREADINFOCLASS)0x09)
 #define LT_ThreadNameInformation               ((THREADINFOCLASS)38)
-#define LT_WorkerFactoryBasicInformation       ((ULONG)0x00)
+#define LT_WorkerFactoryBasicInformation       ((ULONG)7)
 
 // Speglar InitializeObjectAttributes
 #define LT_INIT_OBJ_ATTR(pObjAttr, pName, uAttributes, hRoot)          \
@@ -111,6 +114,7 @@ typedef NTSTATUS (NTAPI *fn_NtOpenProcess)(PHANDLE, ACCESS_MASK, POBJECT_ATTRIBU
 typedef NTSTATUS (NTAPI *fn_NtOpenThread)(PHANDLE, ACCESS_MASK, POBJECT_ATTRIBUTES, PCLIENT_ID);
 typedef NTSTATUS (NTAPI *fn_NtClose)(HANDLE);
 typedef NTSTATUS (NTAPI *fn_NtQuerySystemInformation)(SYSTEM_INFORMATION_CLASS, PVOID, ULONG, PULONG);
+typedef NTSTATUS (NTAPI *fn_NtQueryObject)(HANDLE, OBJECT_INFORMATION_CLASS, PVOID, ULONG, PULONG);
 typedef NTSTATUS (NTAPI *fn_NtQueryInformationThread)(HANDLE, THREADINFOCLASS, PVOID, ULONG, PULONG);
 typedef NTSTATUS (NTAPI *fn_NtQueryInformationWorkerFactory)(HANDLE, ULONG, PVOID, ULONG, PULONG);
 typedef NTSTATUS (NTAPI *fn_NtDuplicateObject)(HANDLE, HANDLE, HANDLE, PHANDLE, ACCESS_MASK, ULONG, ULONG);
@@ -119,7 +123,6 @@ typedef NTSTATUS (NTAPI *fn_NtQueueApcThread)(HANDLE, LT_PS_APC_ROUTINE, PVOID, 
 typedef NTSTATUS (NTAPI *fn_NtAlertThread)(HANDLE);
 typedef NTSTATUS (NTAPI *fn_NtSetInformationThread)(HANDLE, THREADINFOCLASS, PVOID, ULONG);
 typedef NTSTATUS (NTAPI *fn_NtCreateEvent)(PHANDLE, ACCESS_MASK, POBJECT_ATTRIBUTES, LT_EVENT_TYPE, BOOLEAN);
-typedef NTSTATUS (NTAPI *fn_NtSetEvent)(HANDLE, PULONG);
 typedef NTSTATUS (NTAPI *fn_NtWaitForSingleObject)(HANDLE, BOOLEAN, PLARGE_INTEGER);
 typedef NTSTATUS (NTAPI *fn_NtSetIoCompletion)(HANDLE, PVOID, PVOID, NTSTATUS, ULONG_PTR);
 typedef NTSTATUS (NTAPI *fn_NtCreateNamedPipeFile)(PHANDLE, ACCESS_MASK, POBJECT_ATTRIBUTES, PIO_STATUS_BLOCK, ULONG, ULONG, ULONG, ULONG, ULONG, ULONG, ULONG, ULONG, ULONG, PLARGE_INTEGER);
@@ -137,12 +140,10 @@ typedef NTSTATUS (NTAPI *fn_TpReleaseJobNotification)(PVOID);
 typedef HANDLE (WINAPI *fn_CreateToolhelp32Snapshot)(DWORD, DWORD);
 typedef BOOL (WINAPI *fn_Process32FirstW)(HANDLE, LPPROCESSENTRY32W);
 typedef BOOL (WINAPI *fn_Process32NextW)(HANDLE, LPPROCESSENTRY32W);
-typedef BOOL (WINAPI *fn_Thread32First)(HANDLE, LPTHREADENTRY32);
-typedef BOOL (WINAPI *fn_Thread32Next)(HANDLE, LPTHREADENTRY32);
 typedef HRESULT (WINAPI *fn_GetThreadDescription)(HANDLE, PWSTR*);
 typedef HANDLE (WINAPI *fn_GetProcessHeap)(VOID);
-typedef PVOID (WINAPI *fn_HeapAlloc)(HANDLE, DWORD, SIZE_T);
-typedef BOOL (WINAPI *fn_HeapFree)(HANDLE, DWORD, PVOID);
+typedef PVOID (NTAPI *fn_RtlAllocateHeap)(PVOID, ULONG, SIZE_T);
+typedef BOOLEAN (NTAPI *fn_RtlFreeHeap)(PVOID, ULONG, PVOID);
 typedef LPVOID (WINAPI *fn_VirtualAllocEx)(HANDLE, LPVOID, SIZE_T, DWORD, DWORD);
 typedef BOOL (WINAPI *fn_VirtualProtectEx)(HANDLE, LPVOID, SIZE_T, DWORD, PDWORD);
 typedef BOOL (WINAPI *fn_VirtualFreeEx)(HANDLE, LPVOID, SIZE_T, DWORD);
@@ -158,6 +159,7 @@ typedef struct _API_IMPORTS {
     fn_NtDuplicateObject                pNtDuplicateObject;
     // ntdll: systeminformation
     fn_NtQuerySystemInformation         pNtQuerySystemInformation;
+    fn_NtQueryObject                    pNtQueryObject;
     fn_NtQueryInformationThread         pNtQueryInformationThread;
     fn_NtQueryInformationWorkerFactory  pNtQueryInformationWorkerFactory;
     // ntdll: minne + APC-kedjor (Thread Name-Calling)
@@ -167,17 +169,20 @@ typedef struct _API_IMPORTS {
     fn_NtSetInformationThread           pNtSetInformationThread;
     // ntdll: synkronisering + TP_DIRECT-triggern
     fn_NtCreateEvent                    pNtCreateEvent;
-    fn_NtSetEvent                       pNtSetEvent;
     fn_NtWaitForSingleObject            pNtWaitForSingleObject;
     fn_NtSetIoCompletion                pNtSetIoCompletion;
     // ntdll: engångsobjekt för VFuncs-probing
     fn_NtCreateNamedPipeFile            pNtCreateNamedPipeFile;
     fn_NtAlpcCreatePort                 pNtAlpcCreatePort;
     fn_NtCreateJobObject                pNtCreateJobObject;
-    // ntdll: Rtl-hjälpare (används även som APC-rutiner)
+    // ntdll: Rtl-hjalpare (anvands aven som APC-rutiner)
     fn_RtlFillMemory                    pRtlFillMemory;
     fn_RtlMoveMemory                    pRtlMoveMemory;
     fn_RtlInitUnicodeString             pRtlInitUnicodeString;
+    // ntdll: heap — HeapAlloc/HeapFree ar forwarders i kernel32 (se README),
+    // sa vi anvdndar RtlAllocateHeap/RtlFreeHeap direkt (identiska signaturer)
+    fn_RtlAllocateHeap                  pRtlAllocateHeap;
+    fn_RtlFreeHeap                      pRtlFreeHeap;
     // ntdll: Tp*-allokatorer för VFuncs-probing
     fn_TpAllocIoCompletion              pTpAllocIoCompletion;
     fn_TpAllocAlpcCompletion            pTpAllocAlpcCompletion;
@@ -185,18 +190,14 @@ typedef struct _API_IMPORTS {
     fn_TpReleaseIoCompletion            pTpReleaseIoCompletion;
     fn_TpReleaseAlpcCompletion          pTpReleaseAlpcCompletion;
     fn_TpReleaseJobNotification         pTpReleaseJobNotification;
-    // kernel32: process/tråd-enumeration
+    // kernel32: process-enumeration
     fn_CreateToolhelp32Snapshot         pCreateToolhelp32Snapshot;
     fn_Process32FirstW                  pProcess32FirstW;
     fn_Process32NextW                   pProcess32NextW;
-    fn_Thread32First                    pThread32First;
-    fn_Thread32Next                     pThread32Next;
-    // kernel32: TNC APC-rutin
-    fn_GetThreadDescription             pGetThreadDescription;
-    // kernel32: heap
+    // kernel32: heap-handle till RtlAllocateHeap/RtlFreeHeap (ntdll)
     fn_GetProcessHeap                   pGetProcessHeap;
-    fn_HeapAlloc                        pHeapAlloc;
-    fn_HeapFree                         pHeapFree;
+    // kernelbase: TNC APC-rutin (kernel32:en ar en api-set-forwarder)
+    fn_GetThreadDescription             pGetThreadDescription;
     // kernel32: fjärrminne — RW -> RX (ingen RWX)
     fn_VirtualAllocEx                   pVirtualAllocEx;
     fn_VirtualProtectEx                 pVirtualProtectEx;
