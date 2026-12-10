@@ -28,6 +28,9 @@ import sys
 from pathlib import Path
 from typing import Dict, List, Optional
 
+from colorama import Fore, Style, init
+import pyfiglet
+
 MASK32 = 0xFFFFFFFF
 
 
@@ -2216,17 +2219,8 @@ def build(payload: bytes, key: bytes, cipher: str, hash_alg: str,
 # CLI
 # ---------------------------------------------------------------------------
 
-BANNER = r"""
-     _____
-    /     \
-   | () () |         L O A D E R F O R G E
-    \  ^  /          WhisperLoader-liknande loader-generator
-   __|===|__
-  / |_|_|_| \       API-hashing . krypterad payload i .text
- |  \_____/  |      RW -> RX . modulariserad C-kod
-  \________/
-
-"""
+init(autoreset=True)
+BANNER = Fore.CYAN + Style.BRIGHT + pyfiglet.figlet_format("Whatever floats your goat")
 
 
 class _ArgumentParser(argparse.ArgumentParser):

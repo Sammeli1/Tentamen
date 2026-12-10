@@ -24,12 +24,20 @@ penetrationstestare*).
 | `py` launcher, Python 3.9+ | kör generatorn (`py -m loaderforge`) |
 | VS Build Tools / VS Community (VC++ x64) | kompilera genererad loader (`cl.exe`) |
 
-Inga externa Python-paket — ren standardbibliotek. Referensprojektet
-WhisperLoader klonas till `reference/` (gitignored, läses bara).
+Python-beroenden (endast generatorn): `colorama` (färgad banner) och
+`pyfiglet` (ASCII-banner) — finns i `requirements.txt`, installeras med:
+
+```text
+py -m pip install -r requirements.txt
+```
+
+Referensprojektet WhisperLoader klonas till `reference/` (gitignored, läses
+bara).
 
 ## Körning
 
 ```text
+py -m pip install -r requirements.txt    # en gång: colorama + pyfiglet
 py -m loaderforge --in payload.bin --key 0x1F2F3F --cipher xor --out-dir gen-loader
 ```
 
