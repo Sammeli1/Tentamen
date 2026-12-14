@@ -164,7 +164,6 @@ referensens källkod är bara kartlagd, inte kopierad.
 - Hash-resolverade NT-anrop istället för indirekta syscalls (syscalls är en annan detektionsdimension än den som testas här)
 - Target hittas på namn via Toolhelp32Snapshot istället för hel-systemskanning; inget processnamn i referensen — default `notepad.exe`
 - TEB-scratchslot (`TlsSlots[63]`) istället för PEB-varianten för TNC:s heappekar-utlämning
-- Lärarens Vault 7-avgränsning ingår inte
 
 ## Attribution
 
