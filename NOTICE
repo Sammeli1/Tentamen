@@ -1,0 +1,54 @@
+Tentamen / loaderforge
+Copyright 2026 Sammeli1
+https://github.com/Sammeli1/Tentamen
+
+All-in-one generator that encrypts a raw shellcode and emits a
+WhisperLoader-like, modularized C loader project.
+
+================================================================================
+Upstream Reference
+================================================================================
+
+The generated loader mirrors the techniques, orchestration flow and internal
+layouts of:
+
+  - WhisperLoader (Apache License, Version 2.0)
+    Copyright 2026 MalDev Academy (@NUL0x4C | @mrd0x)
+    https://github.com/Maldev-Academy/WhisperLoader
+
+The generator writes its own code; the reference implementation's source is
+used as a map, not copied verbatim. Where portions of this project derive
+from Apache 2.0 works, they remain under Apache License, Version 2.0, and
+the upstream copyright and attribution notices are retained per Section 4.
+
+================================================================================
+Techniques - Original Research
+================================================================================
+
+  - Thread Name-Calling (TNC) — hasherezade (Check Point Research, July 2024)
+    https://research.checkpoint.com/2024/thread-name-calling-using-thread-name-for-offense/
+
+  - TP_DIRECT.Callback hijack / Pool Party — Alon Leviev (SafeBreach Labs,
+    Black Hat EU 2023)
+    https://www.safebreach.com/blog/process-injection-using-windows-thread-pools/
+
+All credit for the original research belongs to those authors.
+
+================================================================================
+Third-Party Software
+================================================================================
+
+  - ApiHashing (MIT License)
+    Copyright (c) 2026 MalDev Academy
+    https://github.com/Maldev-Academy/ApiHashing
+
+    The CRC-32B hashing scheme (case-sensitive API names, case-insensitive
+    module names) mirrored by the generated resolver and the included hasher.
+
+================================================================================
+Redistribution
+================================================================================
+
+Any redistribution, modification, or derivative work of this software must
+retain this notice in a readable form, as required by Section 4(d) of the
+Apache License, Version 2.0.

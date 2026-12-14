@@ -177,3 +177,9 @@ Referensimplementation: [WhisperLoader](https://github.com/Maldev-Academy/Whispe
 av MalDev Academy (Apache-2.0) — använd som läsmaterial; denna kodbas är
 eigen skriven och redistribuerar inte referensens kod. `reference/` klonas
 lokalt och pushas inte.
+
+## Licens
+
+Apache License 2.0 — se [LICENSE](LICENSE) och [NOTICE](NOTICE). Delar härledda
+från WhisperLoader (MalDev Academy) kvarstår under Apache-2.0 med deras
+copyright och attribution; ta inte bort NOTICE vid spridning.
