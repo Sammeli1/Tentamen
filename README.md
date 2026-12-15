@@ -162,7 +162,7 @@ referensens källkod är bara kartlagd, inte kopierad.
 
 - Enkelprocess-orkestrering istället för referensens tre processer (Grandparent/Writer/Flipper)
 - Hash-resolverade NT-anrop istället för indirekta syscalls (syscalls är en annan detektionsdimension än den som testas här)
-- Target hittas på namn via Toolhelp32Snapshot istället för hel-systemskanning; inget processnamn i referensen — default `notepad.exe`
+- Target hittas på namn via Toolhelp32Snapshot istället för hel-systemskanning; inget processnamn i referensen — default `notepad.exe`, som loadern startar själv (CreateProcessW + retries mot parkad TPP-worker) om den inte redan kör
 - TEB-scratchslot (`TlsSlots[63]`) istället för PEB-varianten för TNC:s heappekar-utlämning
 
 ## Attribution
